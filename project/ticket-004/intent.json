@@ -1,0 +1,93 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Plan one declared read operation in host ask through ApiFit",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "adapters/python/tests/test_ask_plan.py",
+    "adapters/python/urirun/host/ask_plan.py",
+    "adapters/python/urirun/host/node_cli.py",
+    "adapters/python/urirun_runtime/cli.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8919fe80cb4d38904f882da0a791cd95c68346ff",
+    "targetBranch": "main",
+    "outcome": "Plan one declared read route in host ask without running it",
+    "nonGoals": [
+      "Commands, multi-step flows, arguments chosen by a model, or a change of the default planner."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 4,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Derive the closed list from mesh routes and let apifit.read_choice return only an identifier. ApiFit is imported on use and is not a dependency.",
+      "components": [
+        {
+          "name": "host-ask",
+          "paths": [
+            "adapters/python/tests/test_ask_plan.py",
+            "adapters/python/urirun/host/ask_plan.py",
+            "adapters/python/urirun/host/node_cli.py",
+            "adapters/python/urirun_runtime/cli.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "host ask gains --planner flow|apifit, --allow URI and --payload JSON."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit or use the default planner."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q adapters/python/tests/test_ask_plan.py"
+        ],
+        "evidence": "host ask --planner apifit turns a prompt into one ordinary URI step for an admitted concrete read route; unknown identifiers, negated requests and invalid arguments are refused."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q adapters/python/tests/test_ask_plan.py"
+        ],
+        "evidence": "The default planner, --no-llm, the dry-run default and the separate --execute decision are kept; an undeclared execution flag in a payload is refused."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q adapters/python/tests/test_ask_plan.py"
+        ],
+        "evidence": "Old and new plans are compared on the same Polish and English fixtures with p50 and p95, without contacting nodes."
+      }
+    ]
+  }
+}

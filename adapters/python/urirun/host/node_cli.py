@@ -526,7 +526,19 @@ def _host_cmd_doctor(args: argparse.Namespace, config: dict, mesh: dict) -> int:
 
 def _host_cmd_ask(args: argparse.Namespace, config: dict, mesh: dict) -> int:
     prompt = " ".join(args.prompt)
-    flow, generator = make_flow(prompt, mesh, selected_nodes=args.node, use_llm=not args.no_llm)
+    from urirun.host.ask_plan import AskPlanError, parse_payload, plan_declared_read, refuse_controls
+    try:
+        if getattr(args, "planner", "flow") == "apifit":
+            flow, generator = plan_declared_read(
+                prompt, mesh, selected_nodes=args.node, allow=getattr(args, "allow", None) or (),
+                payload=parse_payload(getattr(args, "payload", None)), use_llm=not args.no_llm)
+        else:
+            flow, generator = make_flow(prompt, mesh, selected_nodes=args.node, use_llm=not args.no_llm)
+            refuse_controls(flow, mesh["routes"])
+    except AskPlanError as exc:
+        reglib._emit_json({"ok": False, "prompt": prompt, "executed": False,
+                           "error": {"code": exc.code, "where": exc.where}}, "-")
+        return 1
     if getattr(args, "flow_out", None):
         write_flow_document(args.flow_out, flow_document(flow, prompt=prompt, generator=generator), getattr(args, "flow_format", None))
     registry = registry_from_routes(mesh["routes"])
