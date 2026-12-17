@@ -554,6 +554,11 @@ def _add_host_execution_parsers(host_sub, host_common) -> None:
     host_ask.add_argument("--node", action="append", default=[], help="restrict execution to a node name; repeatable")
     host_ask.add_argument("--execute", action="store_true", help="execute on nodes; default is dry-run")
     host_ask.add_argument("--no-llm", action="store_true", help="use heuristic flow generation only")
+    host_ask.add_argument("--planner", choices=["flow", "apifit"], default="flow",
+                          help="apifit: plan exactly one declared read route; the local d1 model may only pick it or refuse")
+    host_ask.add_argument("--allow", action="append", default=[], metavar="URI",
+                          help="with --planner apifit: admit only this read route; repeatable")
+    host_ask.add_argument("--payload", help="with --planner apifit: JSON arguments for the chosen route")
     host_ask.add_argument("--flow-out", help="write the generated URI flow to a YAML/JSON file")
     host_ask.add_argument("--flow-format", choices=["yaml", "json"], help="format for --flow-out; default follows file extension")
     host_ask.add_argument("--artifact-dir", help="directory for large base64/binary result artifacts; default ~/.urirun/artifacts/host")
